@@ -9,7 +9,7 @@
 
 使用能够加载本地 Skill 的 Codex 桌面端、CLI 或 IDE 扩展。安装包内含 Skill 说明、通用模板和 MIT 许可证。 [Codex Skill 文档](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 
-从本仓库复制 [`agents-standard-template` 目录](.agents/skills/agents-standard-template)，或解压 [agents-standard-template.zip](agents-standard-template.zip)。将完整目录放到以下任一位置。
+从本仓库复制 [`agents-standard-template` 目录](.agents/skills/agents-standard-template)，或直接下载并解压 [最新 Release 的 ZIP 安装包](https://github.com/shaowenjie0227/agents-standard-template/releases/latest/download/agents-standard-template.zip)。将完整目录放到以下任一位置。
 
 | 使用范围 | `SKILL.md` 所在位置 |
 | --- | --- |
