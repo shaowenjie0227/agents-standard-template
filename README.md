@@ -42,7 +42,18 @@ $agents-standard-template 我想做一个个人记账工具。先帮我明确首
 - [内置模板](.agents/skills/agents-standard-template/assets/AGENTS.template.md) 提供生成和补充项目规则的内容。
 - [独立模板](AGENTS.template.md) 提供手动使用的版本。
 
-欢迎通过 Issue 提交使用问题，或通过 Pull Request 改进流程与模板。报告问题时，请说明使用场景、预期结果和实际结果。改动通用模板时，请同步内置版本和独立版本，并将更新后的 Skill 目录与许可证一起重新打包。
+欢迎通过 Issue 提交使用问题，或通过 Pull Request 改进流程与模板。报告问题时，请说明使用场景、预期结果和实际结果。改动通用模板时，请同步内置版本和独立版本。
+
+## 发布版本
+
+从要发布的提交创建 `vX.Y.Z` 格式的标签并推送。以下以 `v1.1.0` 为例。
+
+```sh
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+[发布工作流](.github/workflows/release.yml) 会从标签对应的提交打包 Skill 和根目录的 `LICENSE`，创建 GitHub Release，并上传固定名称的 `agents-standard-template.zip`。安装章节的链接会指向 GitHub 标记为 Latest 的 Release 附件。
 
 ## 许可证
 

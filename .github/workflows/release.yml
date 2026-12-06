@@ -1,0 +1,73 @@
+name: Publish Skill release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      SKILL_NAME: agents-standard-template
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Package the Skill and license
+        run: |
+          staging_dir=$(mktemp -d "$RUNNER_TEMP/skill.XXXXXX")
+          archive="$RUNNER_TEMP/$SKILL_NAME.zip"
+          test -f ".agents/skills/$SKILL_NAME/SKILL.md"
+          cp -R ".agents/skills/$SKILL_NAME" "$staging_dir/"
+          cp LICENSE "$staging_dir/$SKILL_NAME/LICENSE"
+          cd "$staging_dir"
+          zip -qr "$archive" "$SKILL_NAME"
+          unzip -tq "$archive"
+
+      - name: Publish the release and its ZIP asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          asset="$SKILL_NAME.zip"
+          archive="$RUNNER_TEMP/$asset"
+          release_state=$(gh api --paginate --slurp "repos/$GH_REPO/releases?per_page=100" |
+            jq -r --arg tag "$tag" --arg asset "$asset" '
+              first(.[][] | select(.tag_name == $tag)) // null |
+              if . == null then "new"
+              elif .draft then "draft"
+              elif any(.assets[]; .name == $asset and .state == "uploaded") then "complete"
+              else "published"
+              end
+            ')
+
+          case "$release_state" in
+            new)
+              gh release create "$tag" "$archive" --verify-tag --generate-notes \
+                --title "Agents Standard Template $tag"
+              ;;
+            draft)
+              gh release upload "$tag" "$archive" --clobber
+              gh release edit "$tag" --draft=false --verify-tag
+              ;;
+            published)
+              gh release upload "$tag" "$archive"
+              ;;
+            complete)
+              printf 'Release %s already has %s.\n' "$tag" "$asset"
+              ;;
+          esac
